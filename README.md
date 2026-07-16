@@ -110,9 +110,12 @@ A **track** (e.g. `linux-basics`) contains ordered **levels**:
 
 ## 🛣️ Roadmap
 
-- 🐳 **Docker packaging** — a container image so it runs the same on any device.
-- 🗄️ **Backend (Redis + database)** — move progress/leaderboards server-side for cross-device sync and multiplayer.
-- 🌐 **Hosting** — deploy for sharing / distribution.
+Being built into a **centrally-hosted product** — playable via browser URL, Play Store app, and APK — with accounts, authentication, and cross-device progress. Full plan in **[docs/architecture.md](docs/architecture.md)**.
+
+- 🐳 **M1 — Foundation:** Docker Compose stack (web + Node/TS API + Postgres + Redis), auth (email/password + Google), server-side progress sync.
+- 🌐 **M2 — Web hosting + PWA:** deploy behind a domain + HTTPS; installable & offline-capable.
+- 📱 **M3 — Mobile:** wrap the PWA → APK + Play Store.
+- 🚀 **M4 — Harden & scale:** CI/CD, observability, rate limiting, backups.
 
 ---
 

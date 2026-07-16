@@ -1,0 +1,23 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+
+# Logs / temp
+*.log
+__smoke.html
+scratchpad/
+
+# Node (for future tooling)
+node_modules/
+npm-debug.log*
+
+# Local env / secrets (for future backend)
+.env
+.env.*
+
+# Claude Code local machine settings
+.claude/settings.local.json

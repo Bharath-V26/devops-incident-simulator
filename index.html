@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpsBreaker — DevOps Incident Simulator</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/terminal.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/modals.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- SCREEN: BOOT SPLASH                                       -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="screen-boot" class="screen active">
+  <div class="boot-container">
+    <div class="boot-logo">
+      <span class="logo-ops">OPS</span><span class="logo-breaker">BREAKER</span>
+      <div class="logo-tagline">DevOps Incident Simulator</div>
+    </div>
+    <div class="boot-terminal" id="boot-terminal-output"></div>
+    <div class="boot-progress-bar"><div id="boot-progress-fill"></div></div>
+    <div class="boot-skip" id="boot-skip">[ Press any key to skip boot sequence ]</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- SCREEN: MAIN MENU                                         -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="screen-menu" class="screen">
+  <div class="menu-bg-grid"></div>
+  <div class="menu-container">
+    <div class="menu-header">
+      <div class="menu-logo">
+        <span class="logo-ops">OPS</span><span class="logo-breaker">BREAKER</span>
+      </div>
+      <div class="menu-subtitle">Master DevOps. One Incident at a Time.</div>
+      <div class="menu-player-info" id="menu-player-info"></div>
+    </div>
+
+    <div class="menu-main-actions">
+      <button class="menu-btn primary" id="btn-learning-path">📚 LEARNING PATH</button>
+      <button class="menu-btn" id="btn-new-game">⚡ NEW INCIDENT RUN</button>
+      <button class="menu-btn" id="btn-daily-challenge">📅 DAILY CHALLENGE</button>
+      <button class="menu-btn" id="btn-survival-mode">💀 SURVIVAL MODE</button>
+      <button class="menu-btn" id="btn-career-mode">🚀 CAREER MODE</button>
+      <button class="menu-btn" id="btn-leaderboard">🏆 LEADERBOARD</button>
+      <button class="menu-btn" id="btn-achievements">🎖️ ACHIEVEMENTS</button>
+      <button class="menu-btn secondary" id="btn-how-to-play">❓ HOW TO PLAY</button>
+    </div>
+
+    <div class="menu-stats-bar" id="menu-stats-bar">
+      <div class="stat-chip"><span class="stat-label">XP</span><span id="stat-xp">0</span></div>
+      <div class="stat-chip"><span class="stat-label">LEVEL</span><span id="stat-level">1</span></div>
+      <div class="stat-chip"><span class="stat-label">SOLVED</span><span id="stat-solved">0</span></div>
+      <div class="stat-chip"><span class="stat-label">STREAK</span><span id="stat-streak">0</span></div>
+    </div>
+
+    <div class="menu-version">v1.0.0 — Built for Engineers, by Engineers</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- SCREEN: SKILL TREE                                          -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="screen-skilltree" class="screen">
+  <div class="skilltree-header">
+    <button class="hud-btn" id="btn-skilltree-back">← BACK</button>
+    <span class="skilltree-title">SKILL TREE</span>
+    <span class="skilltree-progress" id="skilltree-progress"></span>
+  </div>
+  <div class="skilltree-container">
+    <div class="skilltree-canvas" id="skilltree-canvas"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- SCREEN: LEVEL DASHBOARD                                    -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="screen-levels" class="screen">
+  <div class="dash-header">
+    <button class="hud-btn" id="btn-dash-back">← BACK</button>
+    <span class="dash-title" id="dash-title">LEARNING PATH</span>
+    <span class="dash-header-hint">Basics first · then real incidents</span>
+  </div>
+  <div class="dash-switcher" id="dash-switcher"></div>
+  <div class="dash-stats" id="dash-stats"></div>
+  <div class="dash-levels" id="dash-levels"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- MODAL: DIFFICULTY SELECT                                   -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="modal-difficulty" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-title">SELECT DIFFICULTY</div>
+    <div class="difficulty-grid">
+      <div class="diff-card" data-diff="junior">
+        <div class="diff-icon">🟢</div>
+        <div class="diff-name">Junior Engineer</div>
+        <div class="diff-desc">Hints enabled. Generous timers. Basic incidents.</div>
+        <div class="diff-modifier">+50% time · Hints ON · Easy incidents</div>
+      </div>
+      <div class="diff-card" data-diff="mid">
+        <div class="diff-icon">🟡</div>
+        <div class="diff-name">Mid-Level Engineer</div>
+        <div class="diff-desc">Standard timers. Some hints. Mixed incidents.</div>
+        <div class="diff-modifier">Normal time · Partial hints · All categories</div>
+      </div>
+      <div class="diff-card" data-diff="senior">
+        <div class="diff-icon">🔴</div>
+        <div class="diff-name">Senior Engineer</div>
+        <div class="diff-desc">No hints. Tight timers. Complex incidents.</div>
+        <div class="diff-modifier">-20% time · No hints · Complex incidents</div>
+      </div>
+      <div class="diff-card" data-diff="oncall">
+        <div class="diff-icon">😈</div>
+        <div class="diff-name">Production On-Call Nightmare</div>
+        <div class="diff-desc">Multiple simultaneous incidents. Random events. Punishing.</div>
+        <div class="diff-modifier">-40% time · Random events · Multi-incidents</div>
+      </div>
+    </div>
+    <button class="menu-btn primary" id="diff-start" style="margin-bottom:10px;">▶ START INCIDENT</button>
+    <button class="modal-close" id="diff-cancel">CANCEL</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- SCREEN: GAME / INCIDENT ROOM                              -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="screen-game" class="screen">
+
+  <!-- TOP HUD BAR -->
+  <div class="hud-bar">
+    <div class="hud-left">
+      <span class="hud-logo">OPS<span>BREAKER</span></span>
+      <span class="hud-incident-label" id="hud-incident-label">INCIDENT #001</span>
+      <span class="hud-category" id="hud-category">LINUX</span>
+    </div>
+    <div class="hud-center">
+      <div class="hud-sla">
+        <span class="hud-sla-label">SLA TIMER</span>
+        <span class="hud-timer" id="hud-timer">05:00</span>
+        <div class="hud-timer-bar"><div id="hud-timer-fill"></div></div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="hud-stat"><span>XP</span><span id="hud-xp">0</span></div>
+      <div class="hud-stat"><span>SCORE</span><span id="hud-score">0</span></div>
+      <div class="hud-stat"><span>LVL</span><span id="hud-level">1</span></div>
+      <button class="hud-btn" id="btn-pause">⏸ PAUSE</button>
+      <button class="hud-btn danger" id="btn-abandon">✖ ABANDON</button>
+    </div>
+  </div>
+
+  <!-- GUIDE BAR -->
+  <div class="guide-bar" id="guide-bar">
+    <div class="guide-steps">
+      <span class="guide-step" data-guide="1">1. Read Brief</span>
+      <span class="guide-arrow">→</span>
+      <span class="guide-step" data-guide="2">2. Check Logs</span>
+      <span class="guide-arrow">→</span>
+      <span class="guide-step" data-guide="3">3. Run Commands</span>
+      <span class="guide-arrow">→</span>
+      <span class="guide-step" data-guide="4">4. Answer Tasks</span>
+      <span class="guide-arrow">→</span>
+      <span class="guide-step" data-guide="5">5. Apply Fix</span>
+      <span class="guide-arrow">→</span>
+      <span class="guide-step active" data-guide="6">6. Resolve ✓</span>
+    </div>
+  </div>
+
+  <!-- MAIN GAME LAYOUT -->
+  <div class="game-layout">
+
+    <!-- LEFT PANEL: INCIDENT BRIEF + SYSTEM STATUS -->
+    <div class="panel panel-left">
+      <div class="panel-section">
+        <div class="panel-title">📋 INCIDENT BRIEF</div>
+        <div class="incident-brief" id="incident-brief">
+          Loading incident...
+        </div>
+        <div class="incident-meta" id="incident-meta"></div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-title">📊 SYSTEM MONITOR</div>
+        <div class="system-monitor">
+          <div class="monitor-row">
+            <span>CPU</span>
+            <div class="monitor-bar-wrap"><div class="monitor-bar" id="mon-cpu"></div></div>
+            <span id="mon-cpu-val">--</span>
+          </div>
+          <div class="monitor-row">
+            <span>MEM</span>
+            <div class="monitor-bar-wrap"><div class="monitor-bar" id="mon-mem"></div></div>
+            <span id="mon-mem-val">--</span>
+          </div>
+          <div class="monitor-row">
+            <span>DISK</span>
+            <div class="monitor-bar-wrap"><div class="monitor-bar" id="mon-disk"></div></div>
+            <span id="mon-disk-val">--</span>
+          </div>
+          <div class="monitor-row">
+            <span>NET</span>
+            <div class="monitor-bar-wrap"><div class="monitor-bar" id="mon-net" style="width:45%"></div></div>
+            <span id="mon-net-val">--</span>
+          </div>
+        </div>
+        <div class="service-status" id="service-status"></div>
+      </div>
+
+      <div class="panel-section" id="hint-panel" style="display:none;">
+        <div class="panel-title">💡 HINT</div>
+        <div class="hint-box" id="hint-text">Analyzing incident...</div>
+        <button class="btn-small" id="btn-use-hint">Use Hint (-50 XP)</button>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-title">📡 RANDOM EVENT</div>
+        <div class="random-event-box" id="random-event-box">
+          <span class="no-event">System stable</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER PANEL: TERMINAL + TASK AREA -->
+    <div class="panel panel-center">
+
+      <!-- TABS -->
+      <div class="panel-tabs">
+        <button class="tab-btn active" data-tab="terminal">💻 Terminal</button>
+        <button class="tab-btn" data-tab="task">🎯 Task</button>
+        <button class="tab-btn" data-tab="logs">📜 Logs</button>
+        <button class="tab-btn" data-tab="network">🌐 Network</button>
+      </div>
+
+      <!-- TAB: TERMINAL -->
+      <div class="tab-content active" id="tab-terminal">
+        <div class="terminal-output" id="terminal-output"></div>
+        <div class="terminal-input-row">
+          <span class="terminal-prompt" id="terminal-prompt">ops@ops-server:~$</span>
+          <input class="terminal-input" id="terminal-input"
+                 type="text" autocomplete="off" spellcheck="false"
+                 placeholder="type a command..." />
+        </div>
+      </div>
+
+      <!-- TAB: TASK -->
+      <div class="tab-content" id="tab-task">
+        <div class="task-area" id="task-area">
+          <!-- Dynamically populated by JS -->
+        </div>
+      </div>
+
+      <!-- TAB: LOGS -->
+      <div class="tab-content" id="tab-logs">
+        <div class="log-viewer" id="log-viewer">
+          <div class="log-toolbar">
+            <input class="log-filter" id="log-filter" type="text" placeholder="grep logs..." />
+            <button class="btn-small" id="btn-log-clear">Clear</button>
+          </div>
+          <div class="log-content" id="log-content"></div>
+        </div>
+      </div>
+
+      <!-- TAB: NETWORK -->
+      <div class="tab-content" id="tab-network">
+        <div class="network-map" id="network-map">
+          <canvas id="network-canvas" width="600" height="400"></canvas>
+          <div class="network-legend">
+            <span class="legend-ok">● Online</span>
+            <span class="legend-warn">● Warning</span>
+            <span class="legend-err">● Offline</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT PANEL: ALERTS + PROGRESS -->
+    <div class="panel panel-right">
+      <div class="panel-section">
+        <div class="panel-title">🚨 ACTIVE ALERTS</div>
+        <div class="alerts-list" id="alerts-list"></div>
+      </div>
+
+      <div class="panel-section progress-section">
+        <div class="panel-title progress-title">✅ PROGRESS — Complete all steps</div>
+        <div class="progress-steps" id="progress-steps"></div>
+        <div id="resolve-container"></div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-title">📦 AVAILABLE TOOLS</div>
+        <div class="tools-list" id="tools-list"></div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-title">📈 INCIDENT SCORE</div>
+        <div class="score-breakdown" id="score-breakdown">
+          <div class="score-row"><span>Diagnosis</span><span id="sc-diag">0</span></div>
+          <div class="score-row"><span>Commands</span><span id="sc-cmds">0</span></div>
+          <div class="score-row"><span>Speed Bonus</span><span id="sc-speed">0</span></div>
+          <div class="score-row total"><span>TOTAL</span><span id="sc-total">0</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end .game-layout -->
+</div><!-- end #screen-game -->
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- MODAL: PAUSE                                              -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="modal-pause" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-title">⏸ PAUSED</div>
+    <div class="modal-body">
+      <button class="menu-btn" id="btn-resume">▶ RESUME</button>
+      <button class="menu-btn" id="btn-restart">🔄 RESTART INCIDENT</button>
+      <button class="menu-btn secondary" id="btn-menu-from-pause">🏠 MAIN MENU</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- MODAL: INCIDENT RESULT                                    -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="modal-result" class="modal-overlay hidden">
+  <div class="modal-box wide">
+    <div class="result-header" id="result-header">
+      <div class="result-icon" id="result-icon">✅</div>
+      <div class="result-title" id="result-title">INCIDENT RESOLVED</div>
+      <div class="result-subtitle" id="result-subtitle">SLA Met · System Stabilized</div>
+    </div>
+    <div class="result-scores">
+      <div class="result-score-row"><span>Diagnosis Score</span><span id="res-diag">0</span></div>
+      <div class="result-score-row"><span>Command Accuracy</span><span id="res-cmds">0</span></div>
+      <div class="result-score-row"><span>Time Bonus</span><span id="res-time">0</span></div>
+      <div class="result-score-row total"><span>TOTAL XP EARNED</span><span id="res-total">0</span></div>
+    </div>
+    <div class="result-xp-bar-wrap">
+      <div class="result-xp-label">XP Progress to Next Level</div>
+      <div class="result-xp-bar"><div id="result-xp-fill"></div></div>
+    </div>
+    <div class="result-achievements" id="result-achievements"></div>
+    <div class="result-actions">
+      <button class="menu-btn primary" id="btn-next-incident">⚡ NEXT INCIDENT</button>
+      <button class="menu-btn" id="btn-result-menu">🏠 MAIN MENU</button>
+      <button class="menu-btn secondary" id="btn-export-score">📤 EXPORT SCORE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- MODAL: LEADERBOARD                                        -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="modal-leaderboard" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-title">🏆 LOCAL LEADERBOARD</div>
+    <div class="leaderboard-list" id="leaderboard-list"></div>
+    <button class="modal-close" id="lb-close">CLOSE</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- MODAL: ACHIEVEMENTS                                       -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="modal-achievements" class="modal-overlay hidden">
+  <div class="modal-box wide">
+    <div class="modal-title">🎖️ ACHIEVEMENTS</div>
+    <div class="achievements-grid" id="achievements-grid"></div>
+    <button class="modal-close" id="ach-close">CLOSE</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- MODAL: HOW TO PLAY                                        -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="modal-howto" class="modal-overlay hidden">
+  <div class="modal-box wide">
+    <div class="modal-title">❓ HOW TO PLAY</div>
+    <div class="howto-content">
+      <div class="howto-section">
+        <h3>🎯 Your Mission</h3>
+        <p>You are a DevOps Engineer responsible for keeping production infrastructure running. Each incident must be diagnosed and resolved before the SLA timer expires. Progress through the skill tree from Linux basics to Cloud mastery.</p>
+      </div>
+      <div class="howto-section">
+        <h3>💻 Terminal Commands</h3>
+        <p>Use the terminal tab to type real Linux/DevOps commands. The simulator accepts realistic commands and produces realistic output. Correct diagnostic commands earn XP.</p>
+        <p><b>Supported:</b> ls, cd, cat, grep, find, ps, top, df, du, journalctl, systemctl, docker, kubectl, ping, traceroute, curl, ip, nmcli, and more.</p>
+      </div>
+      <div class="howto-section">
+        <h3>🎯 Task Panel</h3>
+        <p>Some incidents require multiple-choice decisions or drag-and-drop actions. Complete all steps in the task panel to resolve the incident.</p>
+      </div>
+      <div class="howto-section">
+        <h3>📈 Scoring</h3>
+        <ul>
+          <li><b>Diagnosis:</b> Identify root cause correctly (+300 XP)</li>
+          <li><b>Commands:</b> Each correct diagnostic command (+20 XP)</li>
+          <li><b>Speed:</b> Time remaining bonus (up to +500 XP)</li>
+          <li><b>Penalties:</b> Wrong commands (-10 XP) · Hint used (-50 XP)</li>
+        </ul>
+      </div>
+      <div class="howto-section">
+        <h3>⚡ Random Events</h3>
+        <p>On harder difficulties, random events can occur mid-incident — DNS going down, a disk filling up, or a Kubernetes node crashing. Adapt and overcome!</p>
+      </div>
+    </div>
+    <button class="modal-close" id="howto-close">GOT IT</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- TOAST NOTIFICATION                                        -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="toast-container"></div>
+
+<!-- SCRIPTS -->
+<script src="js/data/filesystem.js"></script>
+<script src="js/data/incidents.js"></script>
+<script src="js/data/levels.js"></script>
+<script src="js/data/skilltree.js"></script>
+<script src="js/data/achievements.js"></script>
+<script src="js/core/state.js"></script>
+<script src="js/core/terminal.js"></script>
+<script src="js/core/commands.js"></script>
+<script src="js/core/incidents.js"></script>
+<script src="js/core/network-map.js"></script>
+<script src="js/ui/hud.js"></script>
+<script src="js/ui/toast.js"></script>
+<script src="js/ui/modals.js"></script>
+<script src="js/ui/skilltree.js"></script>
+<script src="js/ui/dashboard.js"></script>
+<script src="js/ui/boot.js"></script>
+<script src="js/main.js"></script>
+
+</body>
+</html>

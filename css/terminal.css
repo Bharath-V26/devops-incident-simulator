@@ -1,0 +1,172 @@
+/* ════════════════════════════════════════════════
+   OPSBREAKER — TERMINAL CSS
+   ════════════════════════════════════════════════ */
+
+#tab-terminal {
+  display: none;
+  flex-direction: column;
+  background: #000;
+  position: relative;
+}
+#tab-terminal.active { display: flex; }
+
+/* Terminal "scan" border */
+#tab-terminal::before {
+  content: '[ PROD-OPS-01 | BASH 5.2 | UTF-8 ]';
+  display: block;
+  font-size: 10px;
+  color: var(--text-ghost);
+  letter-spacing: 2px;
+  padding: 6px 12px;
+  background: var(--bg-deep);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.terminal-output {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--green-mid);
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+/* Output line types */
+.t-line             { display: block; animation: fadeInUp 0.1s ease; }
+.t-cmd              { color: var(--green-bright); }
+.t-cmd::before      { content: '$ '; color: var(--text-ghost); }
+.t-output           { color: var(--text-primary); }
+.t-error            { color: var(--red-alert); }
+.t-warning          { color: var(--amber); }
+.t-success          { color: var(--green-bright); }
+.t-system           { color: var(--cyan); }
+.t-dim              { color: var(--text-ghost); }
+.t-highlight        { color: var(--amber); font-weight: 700; }
+.t-banner           { color: var(--green-bright); font-size: 11px; }
+
+/* Input row */
+.terminal-input-row {
+  display: flex;
+  align-items: center;
+  padding: 6px 14px 10px;
+  gap: 8px;
+  background: #000;
+  border-top: 1px solid var(--green-ghost);
+  flex-shrink: 0;
+}
+
+.terminal-prompt {
+  color: var(--green-bright);
+  font-size: 12.5px;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+  text-shadow: var(--glow-green);
+}
+
+.terminal-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--green-bright);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  caret-color: var(--green-bright);
+  outline: none;
+  text-shadow: var(--glow-green);
+}
+
+.terminal-input::placeholder {
+  color: var(--text-ghost);
+  text-shadow: none;
+}
+
+/* Blinking cursor (when input not focused) */
+.terminal-input-row::after {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 14px;
+  background: var(--green-bright);
+  animation: blink 1s step-end infinite;
+  margin-left: -8px;
+  vertical-align: middle;
+  opacity: 0;
+}
+
+/* Correct command flash */
+@keyframes cmdCorrect {
+  0%   { background: rgba(0,255,136,0.15); }
+  100% { background: transparent; }
+}
+
+.t-correct-flash {
+  animation: cmdCorrect 0.4s ease;
+}
+
+/* Wrong command shake */
+@keyframes cmdWrong {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.t-wrong-flash {
+  animation: cmdWrong 0.3s ease;
+}
+
+/* XP popup */
+.xp-popup {
+  position: absolute;
+  right: 20px;
+  top: 40px;
+  color: var(--green-bright);
+  font-family: var(--font-hud);
+  font-size: 18px;
+  font-weight: 700;
+  text-shadow: var(--glow-green);
+  pointer-events: none;
+  animation: xpFloat 1.5s ease forwards;
+  z-index: 100;
+}
+
+.xp-popup.neg {
+  color: var(--red-alert);
+  text-shadow: var(--glow-red);
+}
+
+@keyframes xpFloat {
+  0%   { opacity: 1; transform: translateY(0); }
+  80%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-40px); }
+}
+
+/* ── Terminal autocomplete dropdown ── */
+.term-autocomplete {
+  position: absolute;
+  bottom: 48px;
+  left: 0;
+  right: 0;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  max-height: 120px;
+  overflow-y: auto;
+  z-index: 50;
+}
+
+.term-ac-item {
+  padding: 4px 12px;
+  font-size: 11px;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+
+.term-ac-item:hover,
+.term-ac-item.selected {
+  background: var(--bg-hover);
+  color: var(--green-bright);
+}

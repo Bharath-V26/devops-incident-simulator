@@ -293,6 +293,447 @@ const GUEST_QUIZ_POOL = [
     answer: 0,
     explanation: '`rate()` computes the per-second average rate of increase of a counter across the range window, correctly handling counter resets. It is the standard way to turn a monotonically increasing counter into a throughput signal.',
   },
+
+  // ── Linux (more) ─────────────────────────────────────────────────────────────
+  {
+    domain: 'Linux', icon: '🐧',
+    q: 'Load average is 8.0 on a 4-core box, but CPU usage is near 0%. What is the most likely explanation?',
+    options: [
+      'Processes are stuck in uninterruptible sleep (D state) waiting on I/O',
+      'The CPUs are overclocked',
+      'A fork bomb is running',
+      'Load average never includes I/O wait',
+    ],
+    answer: 0,
+    explanation: 'Linux load average counts runnable AND uninterruptible (D-state) tasks. High load with idle CPU almost always means processes blocked on disk/NFS I/O, not CPU saturation. Check `iostat`/`iotop` and look for D-state procs in `ps`.',
+  },
+  {
+    domain: 'Linux', icon: '🐧',
+    q: 'You edited /etc/fstab with a bad entry and the server won’t boot. What is the safest recovery?',
+    options: [
+      'Boot to single-user/recovery, remount / read-write, fix fstab',
+      'Reinstall the OS',
+      'Delete /etc/fstab entirely from a live USB',
+      'Run fsck on the root partition while mounted',
+    ],
+    answer: 0,
+    explanation: 'Boot into recovery/single-user mode (or a live USB), remount root read-write (`mount -o remount,rw /`), correct or comment out the bad line, and reboot. Wiping fstab or fscking a mounted root risks worse damage.',
+  },
+  {
+    domain: 'Linux', icon: '🐧',
+    q: 'Which command shows which process is listening on TCP port 443?',
+    options: [
+      'ss -ltnp | grep :443',
+      'ps aux | grep 443',
+      'netstat -r',
+      'lsof /var/log',
+    ],
+    answer: 0,
+    explanation: '`ss -ltnp` lists listening (l) TCP (t) sockets with numeric ports (n) and the owning process (p). `netstat -r` shows routes; `ps`/`lsof` on a path won’t map a port to a PID.',
+  },
+
+  // ── Networking (more) ────────────────────────────────────────────────────────
+  {
+    domain: 'Networking', icon: '🌐',
+    q: 'A host can resolve DNS and ping by IP, but curl to a service by hostname hangs. What should you check first?',
+    options: [
+      '/etc/hosts and resolver order (nsswitch) — a stale/incorrect host entry',
+      'The CPU governor',
+      'The default gateway MAC',
+      'SELinux booleans',
+    ],
+    answer: 0,
+    explanation: 'If IP works but hostname hangs, name resolution for that specific host is wrong — often a stale `/etc/hosts` override or resolver order in `/etc/nsswitch.conf` sending it to the wrong place. Verify with `getent hosts <name>`.',
+  },
+  {
+    domain: 'Networking', icon: '🌐',
+    q: 'Which private IPv4 range is NOT part of RFC 1918?',
+    options: ['169.254.0.0/16', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16'],
+    answer: 0,
+    explanation: '169.254.0.0/16 is the link-local (APIPA) range assigned when DHCP fails — seeing it usually means "no DHCP lease". The other three are the RFC 1918 private ranges.',
+  },
+  {
+    domain: 'Networking', icon: '🌐',
+    q: 'Your service returns 504 Gateway Timeout under load but the upstream app logs show requests completing fast. Likely cause?',
+    options: [
+      'Proxy connection/read timeout or exhausted upstream connection pool',
+      'DNS TTL too high',
+      'The client’s browser cache',
+      'IPv6 being disabled',
+    ],
+    answer: 0,
+    explanation: '504 means the proxy gave up waiting for the upstream. If the app finishes fast individually, requests are likely queuing — an undersized upstream connection/worker pool or a too-low proxy read timeout. Tune pool size and timeouts.',
+  },
+
+  // ── Docker (more) ──────────────────────────────────────────────────────────────
+  {
+    domain: 'Docker', icon: '🐳',
+    q: 'A container was OOMKilled. Where do you confirm this and what’s the fix?',
+    options: [
+      '`docker inspect` shows OOMKilled=true / exit 137 — raise memory limit or fix the leak',
+      'It always means the image is corrupt',
+      'Check the Dockerfile HEALTHCHECK',
+      'Restart Docker to clear it',
+    ],
+    answer: 0,
+    explanation: 'Exit code 137 (128+9, SIGKILL) with `OOMKilled: true` in `docker inspect` means the container hit its memory cgroup limit. Fix by raising `--memory`, right-sizing the app, or fixing the leak — not by restarting the daemon.',
+  },
+  {
+    domain: 'Docker', icon: '🐳',
+    q: 'Changes to your app’s source no longer appear even after `docker build`. What most likely causes stale builds?',
+    options: [
+      'Layer caching — the COPY layer’s cache isn’t invalidated as expected (or .dockerignore excludes files)',
+      'Docker can only build once per image name',
+      'The registry is read-only',
+      'BuildKit disables caching by default',
+    ],
+    answer: 0,
+    explanation: 'Docker caches layers; if a COPY’s inputs appear unchanged (or are excluded by .dockerignore), it reuses the old layer. Order Dockerfile steps least→most volatile, or build with `--no-cache` to confirm.',
+  },
+  {
+    domain: 'Docker', icon: '🐳',
+    q: 'What is the difference between a Docker volume and a bind mount?',
+    options: [
+      'Volumes are managed by Docker in its storage area; bind mounts map an exact host path',
+      'They are identical',
+      'Bind mounts survive `docker volume prune`, volumes don’t',
+      'Volumes cannot persist data',
+    ],
+    answer: 0,
+    explanation: 'Named volumes live in Docker-managed storage (portable, decoupled from host layout); bind mounts attach a specific host directory (great for dev, but couples the container to the host path). Volumes are generally preferred for production data.',
+  },
+
+  // ── Kubernetes (more) ────────────────────────────────────────────────────────
+  {
+    domain: 'Kubernetes', icon: '☸️',
+    q: 'A Deployment update rolled out a broken image. What’s the fastest safe recovery?',
+    options: [
+      'kubectl rollout undo deployment/<name>',
+      'kubectl delete deployment/<name>',
+      'kubectl scale --replicas=0 then back up',
+      'Edit the pod image directly',
+    ],
+    answer: 0,
+    explanation: '`kubectl rollout undo` reverts to the previous ReplicaSet revision immediately. Deleting the Deployment causes downtime; editing a pod is overwritten by the controller. Use `rollout history` to pick a specific revision.',
+  },
+  {
+    domain: 'Kubernetes', icon: '☸️',
+    q: 'A pod can’t reach a Service by its DNS name, but can by ClusterIP. What’s the usual culprit?',
+    options: [
+      'CoreDNS / cluster DNS resolution is broken or the pod’s dnsPolicy is wrong',
+      'The Service has no selector',
+      'The node is cordoned',
+      'The image lacks curl',
+    ],
+    answer: 0,
+    explanation: 'Name works via cluster DNS (CoreDNS) → ClusterIP. If ClusterIP works but the name doesn’t, DNS resolution is the problem — check CoreDNS pods/logs and the pod’s `/etc/resolv.conf` (dnsPolicy).',
+  },
+  {
+    domain: 'Kubernetes', icon: '☸️',
+    q: 'What does a Service of type ClusterIP provide that a bare set of pods does not?',
+    options: [
+      'A stable virtual IP + DNS name that load-balances across healthy pod endpoints',
+      'External internet exposure by default',
+      'Persistent storage for pods',
+      'Automatic TLS termination',
+    ],
+    answer: 0,
+    explanation: 'Pods are ephemeral with changing IPs. A ClusterIP Service gives a stable in-cluster IP/DNS name and load-balances to the current ready endpoints. External exposure needs NodePort/LoadBalancer/Ingress.',
+  },
+
+  // ── Git (more) ─────────────────────────────────────────────────────────────────
+  {
+    domain: 'Git', icon: '🔀',
+    q: 'You need to recover a commit that was lost after a bad `git reset --hard`. What finds it?',
+    options: [
+      'git reflog — then reset/cherry-pick the dangling commit',
+      'git fsck --lost-found only',
+      'It is unrecoverable once reset',
+      'git pull --force',
+    ],
+    answer: 0,
+    explanation: '`git reflog` records where HEAD has been, including the commit you reset away from. Find its SHA and `git reset --hard <sha>` or cherry-pick it. Commits linger until garbage collection, so act promptly.',
+  },
+  {
+    domain: 'Git', icon: '🔀',
+    q: 'What does `git cherry-pick <sha>` do?',
+    options: [
+      'Applies the changes from one commit onto the current branch as a new commit',
+      'Merges an entire branch',
+      'Deletes the specified commit everywhere',
+      'Rebases the whole history',
+    ],
+    answer: 0,
+    explanation: 'Cherry-pick replays a single commit’s diff onto your current HEAD, creating a new commit (new SHA). Useful for hotfixes you want on multiple branches without merging everything.',
+  },
+
+  // ── CI/CD (more) ───────────────────────────────────────────────────────────────
+  {
+    domain: 'CI/CD', icon: '⚙️',
+    q: 'A pipeline passes locally but fails in CI with "works on my machine" symptoms. Best structural fix?',
+    options: [
+      'Run builds in a pinned, reproducible container image with locked dependency versions',
+      'Add sleep steps before tests',
+      'Re-run the job until it passes',
+      'Disable the failing tests',
+    ],
+    answer: 0,
+    explanation: 'Environment drift is the root cause. Building inside a pinned container with a committed lockfile makes CI match local (and prod). Retrying or disabling tests hides the problem and erodes trust in the pipeline.',
+  },
+  {
+    domain: 'CI/CD', icon: '⚙️',
+    q: 'Blue-green deployment differs from canary in that it…',
+    options: [
+      'Switches all traffic between two full environments at once (instant cutover/rollback)',
+      'Always sends 1% of traffic first',
+      'Requires no second environment',
+      'Cannot roll back',
+    ],
+    answer: 0,
+    explanation: 'Blue-green keeps two complete environments and flips traffic wholesale — instant cutover and instant rollback by switching back. Canary shifts traffic gradually with health gates. Both reduce risk differently.',
+  },
+
+  // ── Terraform (more) ─────────────────────────────────────────────────────────
+  {
+    domain: 'Terraform', icon: '🏗️',
+    q: 'Someone changed a resource in the cloud console by hand. How do you see the divergence from your config?',
+    options: [
+      'terraform plan (it refreshes state and shows drift)',
+      'terraform destroy',
+      'terraform fmt',
+      'terraform output',
+    ],
+    answer: 0,
+    explanation: '`terraform plan` refreshes state against real infrastructure and reports drift as proposed changes to reconcile config↔reality. You then either apply to restore desired state or update config to match intentional changes.',
+  },
+  {
+    domain: 'Terraform', icon: '🏗️',
+    q: 'Why is committing terraform.tfstate to a public git repo dangerous?',
+    options: [
+      'State can contain secrets/attributes in plaintext and enables destructive drift',
+      'It makes plans slower',
+      'Git can’t store JSON',
+      'It disables providers',
+    ],
+    answer: 0,
+    explanation: 'State often holds sensitive values (passwords, keys, IPs) in plaintext and is the source of truth Terraform mutates. Keep it in a secured remote backend with encryption + locking, never in a public repo.',
+  },
+
+  // ── Databases (more) ─────────────────────────────────────────────────────────
+  {
+    domain: 'Databases', icon: '🗄️',
+    q: 'A query got slow after the table grew. `EXPLAIN` shows a full sequential scan on a WHERE column. Best first fix?',
+    options: [
+      'Add an appropriate index on the filtered column(s)',
+      'Increase max_connections',
+      'Restart the database',
+      'Add more RAM only',
+    ],
+    answer: 0,
+    explanation: 'A seq scan on a selective WHERE means no usable index. Adding an index on the filtered (and often join/order) columns turns it into an index scan. Watch write overhead and composite-column order.',
+  },
+  {
+    domain: 'Databases', icon: '🗄️',
+    q: 'Two transactions each hold a lock the other needs and both stall. What is this, and how do DBs handle it?',
+    options: [
+      'A deadlock — the DB detects it and aborts one transaction (the victim)',
+      'A phantom read — resolved by caching',
+      'Replication lag — resolved by failover',
+      'A cache miss — resolved by warming',
+    ],
+    answer: 0,
+    explanation: 'Circular lock waits form a deadlock. Databases run deadlock detection and kill one transaction so the other proceeds; the app must catch the error and retry. Consistent lock ordering reduces occurrences.',
+  },
+  {
+    domain: 'Databases', icon: '🗄️',
+    q: 'Which backup approach lets you restore to an arbitrary point in time (e.g. just before a bad DELETE)?',
+    options: [
+      'Base backup + continuous WAL/binlog archiving (point-in-time recovery)',
+      'A single nightly full dump only',
+      'Copying the data directory while the DB runs, no WAL',
+      'Relying on the read replica',
+    ],
+    answer: 0,
+    explanation: 'PITR combines a base backup with archived write-ahead logs (WAL/binlog), so you can replay up to a chosen timestamp. Nightly-only dumps lose everything since the last dump; a replica just mirrors the mistake.',
+  },
+
+  // ── Security (more) ────────────────────────────────────────────────────────────
+  {
+    domain: 'Security', icon: '🛡️',
+    q: 'A web form value is concatenated straight into a SQL query. What’s the vulnerability and the correct fix?',
+    options: [
+      'SQL injection — use parameterized queries / prepared statements',
+      'XSS — escape HTML output',
+      'CSRF — add a token',
+      'Clickjacking — set X-Frame-Options',
+    ],
+    answer: 0,
+    explanation: 'Concatenating untrusted input into SQL is classic SQL injection. Parameterized queries send data separately from the query text so input can never change the statement’s structure. Escaping strings by hand is error-prone.',
+  },
+  {
+    domain: 'Security', icon: '🛡️',
+    q: 'Why store password hashes with bcrypt/argon2 instead of SHA-256?',
+    options: [
+      'They are deliberately slow + salted, resisting brute-force/rainbow attacks',
+      'They are faster to compute',
+      'They produce shorter output',
+      'They are reversible for recovery',
+    ],
+    answer: 0,
+    explanation: 'Fast hashes like SHA-256 let attackers try billions of guesses/sec. bcrypt/argon2 are intentionally slow, memory-hard, and salted per-user, making offline cracking and precomputed rainbow tables impractical.',
+  },
+  {
+    domain: 'Security', icon: '🛡️',
+    q: 'What does mutual TLS (mTLS) add over standard one-way TLS?',
+    options: [
+      'The client also presents a certificate, so the server authenticates the client',
+      'It encrypts twice for extra safety',
+      'It removes the need for certificates',
+      'It only compresses traffic',
+    ],
+    answer: 0,
+    explanation: 'Regular TLS authenticates only the server to the client. mTLS requires the client to present a valid cert too, so both sides verify each other — common for service-to-service auth in zero-trust/service-mesh setups.',
+  },
+
+  // ── Monitoring (more) ──────────────────────────────────────────────────────────
+  {
+    domain: 'Monitoring', icon: '📊',
+    q: 'Which are the four "golden signals" for monitoring a user-facing service?',
+    options: [
+      'Latency, traffic, errors, saturation',
+      'CPU, memory, disk, network',
+      'Uptime, cost, headcount, tickets',
+      'Logs, metrics, traces, alerts',
+    ],
+    answer: 0,
+    explanation: 'The SRE golden signals are latency, traffic, errors, and saturation — they capture user experience and resource pressure. CPU/mem are useful causes; logs/metrics/traces are the three pillars of observability, not the golden signals.',
+  },
+  {
+    domain: 'Monitoring', icon: '📊',
+    q: 'Why prefer histograms over gauges for measuring request latency?',
+    options: [
+      'Histograms let you compute percentiles (p95/p99) across instances; averaging gauges hides tails',
+      'Gauges use less storage always',
+      'Histograms can’t be aggregated',
+      'Percentiles are meaningless for latency',
+    ],
+    answer: 0,
+    explanation: 'Latency is about the tail. Histograms bucket observations so you can derive p95/p99 and aggregate across instances correctly. A single average (or averaging pre-computed percentiles) masks the slow requests users actually feel.',
+  },
+
+  // ── Ansible ──────────────────────────────────────────────────────────────────
+  {
+    domain: 'Ansible', icon: '📜',
+    q: 'Re-running a playbook keeps reporting "changed" for a task that should be a no-op. What principle is violated?',
+    options: [
+      'Idempotency — the task isn’t written to detect existing desired state',
+      'Encryption — vault isn’t used',
+      'Inventory — hosts are wrong',
+      'Privilege escalation — become is missing',
+    ],
+    answer: 0,
+    explanation: 'Ansible tasks should be idempotent: running twice yields the same state and reports "ok" the second time. A perpetually "changed" task (often a raw `command`/`shell` without `creates`/`changed_when`) means it isn’t checking current state.',
+  },
+  {
+    domain: 'Ansible', icon: '📜',
+    q: 'How should you store a database password used by an Ansible playbook?',
+    options: [
+      'Encrypted with Ansible Vault (or an external secrets manager)',
+      'In plaintext in the inventory file',
+      'As a shell environment variable committed to git',
+      'Hard-coded in the role defaults',
+    ],
+    answer: 0,
+    explanation: 'Ansible Vault encrypts variables/files at rest so secrets can live in version control safely (decrypted at run time with a key/password). Plaintext in inventory, committed env vars, or role defaults all leak the secret.',
+  },
+  {
+    domain: 'Ansible', icon: '📜',
+    q: 'What triggers an Ansible handler?',
+    options: [
+      'A task that reports "changed" and calls notify on that handler',
+      'Every play run, unconditionally',
+      'Only manual invocation',
+      'A failed task',
+    ],
+    answer: 0,
+    explanation: 'Handlers run once, at the end of a play, only if a notifying task actually changed something (e.g. restart nginx after its config changed). If nothing changed, the handler doesn’t fire — keeping runs idempotent.',
+  },
+
+  // ── Cloud ─────────────────────────────────────────────────────────────────────
+  {
+    domain: 'Cloud', icon: '☁️',
+    q: 'Following least privilege, how should an app running on a cloud VM/instance access other cloud services?',
+    options: [
+      'An attached instance role/managed identity providing short-lived credentials',
+      'Long-lived access keys baked into the AMI/image',
+      'The root account’s keys in an env var',
+      'A shared key emailed to the team',
+    ],
+    answer: 0,
+    explanation: 'Instance roles / managed identities hand the workload automatically-rotated, scoped, short-lived credentials — nothing to store or leak. Static long-lived keys (especially root) are the top cloud breach vector.',
+  },
+  {
+    domain: 'Cloud', icon: '☁️',
+    q: 'What is the key operational difference between vertical and horizontal scaling?',
+    options: [
+      'Vertical = bigger instance (has a ceiling, often downtime); horizontal = more instances (needs statelessness/LB)',
+      'They are the same thing',
+      'Horizontal scaling always requires a bigger database',
+      'Vertical scaling gives unlimited capacity',
+    ],
+    answer: 0,
+    explanation: 'Vertical scaling resizes one machine — simple but capped and usually disruptive. Horizontal scaling adds machines behind a load balancer for near-limitless, resilient capacity, but requires stateless apps and shared/external state.',
+  },
+  {
+    domain: 'Cloud', icon: '☁️',
+    q: 'Object storage (e.g. S3-style) is designed for durability but is NOT a good fit for…',
+    options: [
+      'Low-latency random read/write of a relational database’s files',
+      'Storing static website assets',
+      'Backups and archives',
+      'Large media/blobs served over HTTP',
+    ],
+    answer: 0,
+    explanation: 'Object stores excel at durable, HTTP-accessible blobs (assets, backups, media) but are eventually-consistent-ish, high-latency for small random ops, and not POSIX filesystems — wrong for a database’s hot data files. Use block storage there.',
+  },
+
+  // ── DNS / Load Balancing ──────────────────────────────────────────────────────
+  {
+    domain: 'DNS / Load Balancing', icon: '⚖️',
+    q: 'You changed a DNS record but old clients still hit the old IP hours later. Most likely reason?',
+    options: [
+      'The record’s TTL was high, so resolvers cached the old value',
+      'DNS does not support updates',
+      'The A record must be a CNAME',
+      'The browser needs reinstalling',
+    ],
+    answer: 0,
+    explanation: 'Resolvers cache records for the TTL. A high TTL means changes propagate slowly. Lower the TTL ahead of a planned cutover so clients pick up the new value quickly, then raise it again afterward.',
+  },
+  {
+    domain: 'DNS / Load Balancing', icon: '⚖️',
+    q: 'A load balancer keeps sending traffic to a backend that returns errors. What feature prevents this?',
+    options: [
+      'Health checks that remove unhealthy backends from rotation',
+      'Round-robin DNS',
+      'A higher connection timeout',
+      'Sticky sessions',
+    ],
+    answer: 0,
+    explanation: 'Active health checks probe each backend and pull failing ones out of the pool until they recover. Round-robin and sticky sessions decide distribution but don’t detect health; a bigger timeout just delays the error.',
+  },
+  {
+    domain: 'DNS / Load Balancing', icon: '⚖️',
+    q: 'What does a CNAME record do?',
+    options: [
+      'Aliases one hostname to another (which is then resolved to an IP)',
+      'Maps a hostname directly to an IPv4 address',
+      'Specifies the mail server for a domain',
+      'Delegates a subdomain to other nameservers',
+    ],
+    answer: 0,
+    explanation: 'A CNAME points a name at another canonical name (e.g. www → app.example.com), and resolution continues from there. A/AAAA map to IPs, MX to mail servers, NS delegates. Note: a zone apex generally can’t be a CNAME.',
+  },
 ];
 
 const MOTIVATIONAL_QUOTES = [

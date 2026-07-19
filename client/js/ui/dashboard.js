@@ -74,34 +74,42 @@ const LevelDashboard = {
 
     // A level is playable if it is the first, or the previous level is complete.
     let prevComplete = true;
-    listEl.innerHTML = levels.map((l) => {
+    let nextAssigned = false; // highlight the first playable, not-yet-done level
+    listEl.innerHTML = levels.map((l, i) => {
       const inc = l.incident;
       const done = GameState.isLevelComplete(inc.id);
       const available = prevComplete || done;
       const locked = !available;
+      const isNext = available && !done && !nextAssigned;
+      if (isNext) nextAssigned = true;
 
       let statusCls = 'available';
       if (done) statusCls = 'done';
       else if (locked) statusCls = 'locked';
+      if (isNext) statusCls += ' next';
+
+      // Difficulty tier drives animation intensity (later levels "impress" more).
+      const tier = Math.min(4, Math.floor((l.levelNum - 1) / 2) + 1);
 
       const typeBadge = l.isLesson
         ? '<span class="dash-badge basics">BASICS</span>'
         : '<span class="dash-badge scenario">SCENARIO</span>';
 
       const icon = done ? '✅' : (locked ? '🔒' : (l.isLesson ? '📘' : '🔥'));
-      const cta = done ? 'REPLAY' : (locked ? 'LOCKED' : 'START →');
+      const cta = done ? 'REPLAY ↻' : (locked ? 'LOCKED' : (isNext ? 'START ▶' : 'START →'));
 
       // set up lock state for the NEXT iteration
       prevComplete = done;
 
       return `
-        <div class="dash-level ${statusCls}" ${available ? `data-start="${inc.id}"` : ''}>
+        <div class="dash-level ${statusCls} tier-${tier}" style="--lvl-i:${i}" ${available ? `data-start="${inc.id}"` : ''}>
           <div class="dash-level-num">${l.levelNum}</div>
           <div class="dash-level-icon">${icon}</div>
           <div class="dash-level-body">
             <div class="dash-level-title">${inc.title} ${typeBadge}</div>
             <div class="dash-level-meta">${l.stepCount} step${l.stepCount !== 1 ? 's' : ''}${inc.tags && inc.tags.includes('lesson') ? ' · quiz' : ' · hands-on incident'}</div>
           </div>
+          ${isNext ? '<div class="dash-level-flag">NEXT UP</div>' : ''}
           <div class="dash-level-cta">${cta}</div>
         </div>
       `;

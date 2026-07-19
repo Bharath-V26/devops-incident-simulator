@@ -32,6 +32,36 @@ const Modals = {
     this.openModals.forEach(id => this.hide(id));
   },
 
+  /**
+   * In-game confirm dialog (replaces window.confirm). Returns a Promise<boolean>.
+   * opts: { title, message, confirmText, cancelText, icon }
+   */
+  confirm(opts = {}) {
+    return new Promise((resolve) => {
+      const box = document.getElementById('modal-confirm');
+      if (!box) { resolve(false); return; }
+      document.getElementById('confirm-icon').textContent = opts.icon || '⚠️';
+      document.getElementById('confirm-title').textContent = opts.title || 'ARE YOU SURE?';
+      document.getElementById('confirm-message').textContent = opts.message || '';
+      const okBtn = document.getElementById('confirm-ok');
+      const cancelBtn = document.getElementById('confirm-cancel');
+      okBtn.textContent = opts.confirmText || 'CONFIRM';
+      cancelBtn.textContent = opts.cancelText || 'CANCEL';
+
+      const cleanup = (result) => {
+        okBtn.removeEventListener('click', onOk);
+        cancelBtn.removeEventListener('click', onCancel);
+        this.hide('modal-confirm');
+        resolve(result);
+      };
+      const onOk = () => cleanup(true);
+      const onCancel = () => cleanup(false);
+      okBtn.addEventListener('click', onOk);
+      cancelBtn.addEventListener('click', onCancel);
+      this.show('modal-confirm');
+    });
+  },
+
   showDifficulty() {
     return this.show('modal-difficulty');
   },
@@ -64,7 +94,16 @@ const Modals = {
 
     // Next button label reflects where it goes
     const nextBtn = document.getElementById('btn-next-incident');
-    if (nextBtn) nextBtn.textContent = levelMode ? '📚 BACK TO PATH' : '⚡ NEXT INCIDENT';
+    if (nextBtn) {
+      if (levelMode) {
+        const nextId = (typeof getNextLevelId === 'function')
+          ? getNextLevelId(window._levelMode.category, window._levelMode.id)
+          : null;
+        nextBtn.textContent = nextId ? '▶ NEXT LEVEL' : '📚 BACK TO PATH';
+      } else {
+        nextBtn.textContent = '⚡ NEXT INCIDENT';
+      }
+    }
 
     // Update scores
     document.getElementById('res-diag').textContent = scores.diagnosis || 0;
@@ -102,7 +141,42 @@ const Modals = {
 
   showLeaderboard() {
     this.populateLeaderboard();
+    if (typeof Api !== 'undefined' && Api.isLoggedIn()) this.populateGlobalLeaderboard();
     return this.show('modal-leaderboard');
+  },
+
+  async populateGlobalLeaderboard() {
+    const list = document.getElementById('leaderboard-list');
+    const title = document.querySelector('#modal-leaderboard .modal-title');
+    if (!list) return;
+    try {
+      const { entries } = await Api.leaderboard(20);
+      if (title) title.textContent = '🏆 GLOBAL LEADERBOARD';
+      if (!entries || entries.length === 0) {
+        list.innerHTML = '<div class="lb-empty">No scores yet. Play an incident!</div>';
+        return;
+      }
+      list.innerHTML = entries
+        .map((entry) => {
+          const rank = entry.rank;
+          let rankClass = '';
+          if (rank === 1) rankClass = 'gold';
+          else if (rank === 2) rankClass = 'silver';
+          else if (rank === 3) rankClass = 'bronze';
+          const me = Api.user && Api.user.id === entry.userId ? ' style="outline:1px solid var(--accent,#3fb950)"' : '';
+          return `
+        <div class="lb-entry"${me}>
+          <div class="lb-rank ${rankClass}">${rank}</div>
+          <div><div class="lb-name">${entry.displayName}</div></div>
+          <div class="lb-score">${entry.totalXp}</div>
+          <div class="lb-solved">XP</div>
+        </div>`;
+        })
+        .join('');
+    } catch (e) {
+      // Fall back to the local board already rendered.
+      console.warn('global leaderboard failed', e && e.message);
+    }
   },
 
   showAchievements() {

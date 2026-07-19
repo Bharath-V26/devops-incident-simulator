@@ -18,10 +18,17 @@ const HUD = {
     if (infoEl) {
       infoEl.innerHTML = `${GameState.playerName} · Level ${GameState.level}`;
     }
-    document.getElementById('stat-xp').textContent = GameState.xp;
-    document.getElementById('stat-level').textContent = GameState.level;
-    document.getElementById('stat-solved').textContent = GameState.incidentsResolved;
-    document.getElementById('stat-streak').textContent = GameState.streak;
+    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setText('stat-xp', GameState.xp);
+    setText('stat-level', GameState.level);
+    setText('stat-solved', GameState.incidentsResolved);
+    setText('stat-streak', GameState.streak);
+    // Dashboard top stat row (mirrors the bottom bar).
+    setText('stat-xp-top', GameState.xp);
+    setText('stat-level-top', GameState.level);
+    setText('stat-solved-top', GameState.incidentsResolved);
+    setText('stat-streak-top', GameState.streak);
+    if (typeof AuthUI !== 'undefined') AuthUI.renderMenu();
   },
 
   updateGameScreen() {

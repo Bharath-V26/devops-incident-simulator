@@ -21,3 +21,10 @@ npm-debug.log*
 
 # Claude Code local machine settings
 .claude/settings.local.json
+
+# Google OAuth client secret (never commit)
+client_secret_*.json
+
+# TypeScript build output
+server/dist/
+dist/

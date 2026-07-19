@@ -75,11 +75,14 @@ const Boot = {
     this.autoSkipped = true;
 
     const screen = document.getElementById('screen-boot');
-    const menu = document.getElementById('screen-menu');
-
     screen.classList.remove('active');
-    menu.classList.add('active');
 
+    // Enter the landing/home flow (animated). Landing handles routing from here.
+    if (typeof Landing !== 'undefined') {
+      Landing.showHome();
+    } else {
+      document.getElementById('screen-home')?.classList.add('active');
+    }
     HUD.updateMenu();
   },
 };

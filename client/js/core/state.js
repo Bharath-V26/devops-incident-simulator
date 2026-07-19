@@ -215,6 +215,26 @@ const GameState = {
     location.reload();
   },
 
+  // Wipe the signed-in user's progress from memory + cache (used on logout) so
+  // the next person on this device doesn't see the previous user's data.
+  clearForLogout() {
+    this.playerName = 'Engineer';
+    this.level = 1;
+    this.xp = 0;
+    this.xpToNextLevel = 500;
+    this.totalXp = 0;
+    this.incidentsResolved = 0;
+    this.incidentsFailed = 0;
+    this.streak = 0;
+    this.bestStreak = 0;
+    this.categoryStats = {};
+    this.difficultyStats = {};
+    this.levelProgress = {};
+    this.leaderboard = [];
+    localStorage.removeItem('opsbreaker-gamestate');
+    localStorage.removeItem('opsbreaker-achievements');
+  },
+
   exportScore() {
     const data = {
       playerName: this.playerName,

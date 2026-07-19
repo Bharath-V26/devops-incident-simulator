@@ -8,6 +8,12 @@
   <link rel="stylesheet" href="css/terminal.css" />
   <link rel="stylesheet" href="css/dashboard.css" />
   <link rel="stylesheet" href="css/modals.css" />
+  <link rel="stylesheet" href="css/landing.css" />
+  <script>
+    /* Runtime client config. Paste your Google OAuth Web Client ID here to
+       enable "Continue with Google" (must match the server's GOOGLE_CLIENT_ID). */
+    window.OPSBREAKER_GOOGLE_CLIENT_ID = "919197418316-493mese732nhucgoh5g2i8t427cui9c1.apps.googleusercontent.com";
+  </script>
 </head>
 <body>
 
@@ -27,12 +33,80 @@
 </div>
 
 <!-- ══════════════════════════════════════════════════════════ -->
+<!-- SCREEN: HOME / LANDING                                    -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="screen-home" class="screen">
+  <canvas id="home-fx" class="home-fx"></canvas>
+  <div class="home-content">
+    <div class="home-logo">
+      <span class="logo-ops">OPS</span><span class="logo-breaker">BREAKER</span>
+    </div>
+    <div class="home-tagline">Become the engineer who keeps production alive.</div>
+    <div class="home-actions">
+      <button class="home-btn primary" id="btn-home-start">▶ GAME START</button>
+      <button class="home-btn" id="btn-home-about">ℹ ABOUT THIS GAME</button>
+    </div>
+    <div class="home-footer">Learn Linux → Docker → Kubernetes → Cloud by solving real incidents.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- SCREEN: CHOICE (LOGIN vs GUEST)                           -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="screen-choice" class="screen">
+  <div class="menu-bg-grid"></div>
+  <div class="choice-container">
+    <button class="hud-btn choice-back" id="btn-choice-back">← BACK</button>
+    <div class="choice-title">How do you want to start?</div>
+    <div class="choice-sub">Create an account for the full roadmap, or try a quick challenge as a guest.</div>
+    <div class="choice-cards">
+      <div class="choice-card highlight" id="choice-login" role="button" tabindex="0">
+        <div class="choice-badge">FULL GAME</div>
+        <div class="choice-icon">🚀</div>
+        <div class="choice-card-title">Create Account / Log In</div>
+        <div class="choice-card-desc">Save progress across devices, unlock the full skill roadmap, and climb the global leaderboard.</div>
+        <div class="choice-cta">Continue →</div>
+      </div>
+      <div class="choice-card" id="choice-guest" role="button" tabindex="0">
+        <div class="choice-badge muted">QUICK TASTE</div>
+        <div class="choice-icon">🎮</div>
+        <div class="choice-card-title">Play as Guest</div>
+        <div class="choice-card-desc">Take a 10-question challenge across DevOps domains right now. No account needed.</div>
+        <div class="choice-cta">Start challenge →</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- SCREEN: GUEST CHALLENGE QUIZ                              -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="screen-guest-quiz" class="screen">
+  <div class="gq-header">
+    <button class="hud-btn" id="btn-gq-exit">← EXIT</button>
+    <span class="gq-title">⚡ CHALLENGE MODE — GUEST</span>
+    <div class="gq-header-right">
+      <button class="hud-btn" id="btn-gq-restart">↻ RESTART</button>
+      <span class="gq-progress" id="gq-progress">1 / 10</span>
+    </div>
+  </div>
+  <div class="gq-bar"><div id="gq-bar-fill"></div></div>
+  <div class="gq-scroll">
+    <div class="gq-body" id="gq-body"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
 <!-- SCREEN: MAIN MENU                                         -->
 <!-- ══════════════════════════════════════════════════════════ -->
 <div id="screen-menu" class="screen">
   <div class="menu-bg-grid"></div>
-  <div class="menu-container">
-    <div class="menu-header">
+
+  <!-- Account chip — fixed top-right on the dashboard -->
+  <div class="dash-account" id="menu-account"></div>
+
+  <div class="menu-container dash-container">
+    <div class="menu-header dash-header-min">
       <div class="menu-logo">
         <span class="logo-ops">OPS</span><span class="logo-breaker">BREAKER</span>
       </div>
@@ -40,22 +114,44 @@
       <div class="menu-player-info" id="menu-player-info"></div>
     </div>
 
-    <div class="menu-main-actions">
-      <button class="menu-btn primary" id="btn-learning-path">📚 LEARNING PATH</button>
-      <button class="menu-btn" id="btn-new-game">⚡ NEW INCIDENT RUN</button>
-      <button class="menu-btn" id="btn-daily-challenge">📅 DAILY CHALLENGE</button>
-      <button class="menu-btn" id="btn-survival-mode">💀 SURVIVAL MODE</button>
-      <button class="menu-btn" id="btn-career-mode">🚀 CAREER MODE</button>
-      <button class="menu-btn" id="btn-leaderboard">🏆 LEADERBOARD</button>
-      <button class="menu-btn" id="btn-achievements">🎖️ ACHIEVEMENTS</button>
-      <button class="menu-btn secondary" id="btn-how-to-play">❓ HOW TO PLAY</button>
-    </div>
+    <div class="dash-grid">
+      <!-- LEFT: player stats (stacked) -->
+      <aside class="dash-col dash-col-left">
+        <div class="dash-section-head"><span>📊 YOUR STATS</span></div>
+        <div class="dash-stats-col" id="menu-stats-bar-top">
+          <div class="stat-chip"><span class="stat-label">XP</span><span id="stat-xp-top">0</span></div>
+          <div class="stat-chip"><span class="stat-label">LEVEL</span><span id="stat-level-top">1</span></div>
+          <div class="stat-chip"><span class="stat-label">SOLVED</span><span id="stat-solved-top">0</span></div>
+          <div class="stat-chip"><span class="stat-label">STREAK</span><span id="stat-streak-top">0</span></div>
+        </div>
+      </aside>
 
-    <div class="menu-stats-bar" id="menu-stats-bar">
-      <div class="stat-chip"><span class="stat-label">XP</span><span id="stat-xp">0</span></div>
-      <div class="stat-chip"><span class="stat-label">LEVEL</span><span id="stat-level">1</span></div>
-      <div class="stat-chip"><span class="stat-label">SOLVED</span><span id="stat-solved">0</span></div>
-      <div class="stat-chip"><span class="stat-label">STREAK</span><span id="stat-streak">0</span></div>
+      <!-- CENTER: roadmap -->
+      <main class="dash-col dash-col-center">
+        <div class="dash-section-head">
+          <span>🗺️ YOUR ROADMAP</span>
+          <span class="dash-section-hint">Pick a track to open its levels</span>
+        </div>
+        <div class="roadmap-track" id="roadmap-track"></div>
+      </main>
+
+      <!-- RIGHT: modes + leaderboard -->
+      <aside class="dash-col dash-col-right">
+        <div class="dash-section-head"><span>🎛️ MODES</span></div>
+        <div class="dash-modes" id="dash-modes">
+          <button class="mode-btn primary" id="btn-learning-path">📚 Learning Path</button>
+          <button class="mode-btn" id="btn-new-game">⚡ New Incident</button>
+          <button class="mode-btn" id="btn-daily-challenge">📅 Daily</button>
+          <button class="mode-btn" id="btn-survival-mode">💀 Survival</button>
+          <button class="mode-btn" id="btn-career-mode">🚀 Career</button>
+          <button class="mode-btn" id="btn-view-skilltree">🌳 Skill Tree</button>
+          <button class="mode-btn" id="btn-leaderboard">🏆 Leaderboard</button>
+          <button class="mode-btn" id="btn-achievements">🎖️ Achievements</button>
+          <button class="mode-btn" id="btn-how-to-play">❓ How to Play</button>
+        </div>
+        <div class="dash-section-head"><span>🏆 LEADERBOARD</span></div>
+        <div class="mini-lb" id="dash-mini-lb"></div>
+      </aside>
     </div>
 
     <div class="menu-version">v1.0.0 — Built for Engineers, by Engineers</div>
@@ -378,6 +474,112 @@
 </div>
 
 <!-- ══════════════════════════════════════════════════════════ -->
+<!-- MODAL: ACCOUNT (LOGIN / REGISTER)                        -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="modal-auth" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-title">🔐 ACCOUNT</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-authtab="login">LOG IN</button>
+      <button class="auth-tab" data-authtab="register">SIGN UP</button>
+    </div>
+    <div class="auth-social">
+      <div id="google-btn" class="google-btn-holder"></div>
+      <button type="button" class="social-btn google-fallback" id="btn-google-fallback" style="display:none;">
+        <span class="social-ic">G</span> Continue with Google
+      </button>
+      <button type="button" class="social-btn linkedin" id="btn-linkedin" disabled>
+        <span class="social-ic">in</span> Continue with LinkedIn
+        <span class="soon-tag">coming soon</span>
+      </button>
+    </div>
+    <div class="auth-divider"><span>or with email</span></div>
+    <form id="auth-form" class="auth-form" autocomplete="on">
+      <div class="auth-field" id="auth-field-name" style="display:none;">
+        <label for="auth-name">Display name</label>
+        <input id="auth-name" type="text" maxlength="40" autocomplete="nickname" placeholder="On-Call Hero" />
+      </div>
+      <div class="auth-field">
+        <label for="auth-email">Email</label>
+        <input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" />
+      </div>
+      <div class="auth-field">
+        <label for="auth-password">Password</label>
+        <input id="auth-password" type="password" autocomplete="current-password" placeholder="••••••••" />
+      </div>
+      <div class="auth-error" id="auth-error"></div>
+      <button type="submit" class="menu-btn primary" id="auth-submit">LOG IN</button>
+    </form>
+    <button class="modal-close" id="auth-cancel">CONTINUE AS GUEST</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- MODAL: GENERIC CONFIRM (in-game, gamified)               -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="modal-confirm" class="modal-overlay hidden">
+  <div class="modal-box confirm-box">
+    <div class="confirm-icon" id="confirm-icon">⚠️</div>
+    <div class="modal-title" id="confirm-title">ARE YOU SURE?</div>
+    <div class="confirm-message" id="confirm-message"></div>
+    <div class="confirm-actions">
+      <button class="menu-btn primary" id="confirm-ok">CONFIRM</button>
+      <button class="menu-btn secondary" id="confirm-cancel">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- MODAL: ABOUT THIS GAME                                    -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="modal-about" class="modal-overlay hidden">
+  <div class="modal-box wide">
+    <div class="modal-title">ℹ ABOUT OPSBREAKER</div>
+    <div class="howto-content">
+      <div class="howto-section">
+        <h3>🎯 What is this?</h3>
+        <p>OpsBreaker is a hands-on DevOps trainer disguised as a game. You play a DevOps engineer keeping production alive — diagnosing and resolving real-world incidents against the clock, using real Linux and DevOps commands.</p>
+      </div>
+      <div class="howto-section">
+        <h3>🗺️ The Roadmap</h3>
+        <p>Progress along a skill roadmap: start with Linux basics, then branch into Networking, Git, Docker, Kubernetes, CI/CD, Terraform, Cloud and more. Each track unlocks as you master the one before it.</p>
+      </div>
+      <div class="howto-section">
+        <h3>🧠 How you learn</h3>
+        <p>Every level mixes short lessons, multiple-choice decisions with full explanations, and live terminal challenges. Wrong answers aren’t punished — they’re explained, so you actually understand the "why".</p>
+      </div>
+      <div class="howto-section">
+        <h3>🏆 Why an account</h3>
+        <p>Create an account to save your progress across devices, keep your XP and streaks, and compete on the global leaderboard. Prefer to look first? Try the guest challenge — no signup required.</p>
+      </div>
+    </div>
+    <button class="modal-close" id="about-close">GOT IT</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- MODAL: GUEST RESULT                                       -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="modal-guest-result" class="modal-overlay hidden">
+  <div class="modal-box wide gq-result-box">
+    <div class="gq-burst" id="gq-burst"></div>
+    <div class="gq-result-emoji" id="gq-result-emoji">🎉</div>
+    <div class="gq-result-title" id="gq-result-title">CHALLENGE COMPLETE</div>
+    <div class="gq-score-ring">
+      <div class="gq-score-big"><span id="gq-score-num">0</span><span class="gq-score-den">/10</span></div>
+      <div class="gq-score-pct" id="gq-score-pct">0%</div>
+    </div>
+    <div class="gq-quote" id="gq-quote"></div>
+    <div class="gq-result-pitch">Create a free account to unlock the full roadmap, save your progress, and track your rank.</div>
+    <div class="result-actions">
+      <button class="menu-btn primary" id="gq-create-account">🚀 CREATE ACCOUNT</button>
+      <button class="menu-btn" id="gq-try-again">🔄 TRY AGAIN</button>
+      <button class="menu-btn secondary" id="gq-exit">EXIT</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
 <!-- MODAL: HOW TO PLAY                                        -->
 <!-- ══════════════════════════════════════════════════════════ -->
 <div id="modal-howto" class="modal-overlay hidden">
@@ -426,7 +628,10 @@
 <script src="js/data/levels.js"></script>
 <script src="js/data/skilltree.js"></script>
 <script src="js/data/achievements.js"></script>
+<script src="js/data/guest-quiz.js"></script>
+<script src="js/core/api.js"></script>
 <script src="js/core/state.js"></script>
+<script src="js/core/sync.js"></script>
 <script src="js/core/terminal.js"></script>
 <script src="js/core/commands.js"></script>
 <script src="js/core/incidents.js"></script>
@@ -436,6 +641,9 @@
 <script src="js/ui/modals.js"></script>
 <script src="js/ui/skilltree.js"></script>
 <script src="js/ui/dashboard.js"></script>
+<script src="js/ui/roadmap.js"></script>
+<script src="js/ui/auth.js"></script>
+<script src="js/ui/landing.js"></script>
 <script src="js/ui/boot.js"></script>
 <script src="js/main.js"></script>
 

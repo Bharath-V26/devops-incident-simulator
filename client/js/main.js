@@ -40,6 +40,12 @@ function goToMenu() {
   Modals.hideAll();
   showScreen('screen-menu');
   HUD.updateMenu();
+  if (typeof RoadmapUI !== 'undefined') RoadmapUI.render();
+}
+
+// The post-login dashboard is the main menu/hub with the roadmap foregrounded.
+function goToDashboard() {
+  goToMenu();
 }
 
 // ──────────────────────────────────────────────────
@@ -78,6 +84,10 @@ function setupMenuEvents() {
   document.getElementById('btn-how-to-play')?.addEventListener('click', () => {
     Modals.showHowTo();
   });
+
+  document.getElementById('btn-view-skilltree')?.addEventListener('click', () => {
+    showSkillTree();
+  });
 }
 
 // ──────────────────────────────────────────────────
@@ -111,7 +121,17 @@ function openLevelDashboard(categoryId) {
   stopSLATimer();
   Modals.hideAll();
   showScreen('screen-levels');
+  window._lastCategory = categoryId;
   if (typeof LevelDashboard !== 'undefined') LevelDashboard.render(categoryId);
+}
+
+// The level that comes after `currentId` within a category (null if it's the last).
+function getNextLevelId(categoryId, currentId) {
+  if (typeof getLevelsForCategory !== 'function') return null;
+  const levels = getLevelsForCategory(categoryId);
+  const idx = levels.findIndex(l => l.incident.id === currentId);
+  if (idx >= 0 && idx < levels.length - 1) return levels[idx + 1].incident.id;
+  return null;
 }
 
 // Start a specific level (lesson or scenario) from the dashboard
@@ -386,10 +406,15 @@ function setupGameEvents() {
     startSLATimer();
   });
 
-  document.getElementById('btn-abandon')?.addEventListener('click', () => {
-    if (confirm('Abandon this incident? You will not receive XP.')) {
-      endIncident(false);
-    }
+  document.getElementById('btn-abandon')?.addEventListener('click', async () => {
+    const ok = await Modals.confirm({
+      icon: '🚨',
+      title: 'ABANDON INCIDENT?',
+      message: 'You will not receive any XP for this incident.',
+      confirmText: 'ABANDON',
+      cancelText: 'KEEP GOING',
+    });
+    if (ok) endIncident(false);
   });
 
   document.getElementById('btn-restart')?.addEventListener('click', () => {
@@ -404,9 +429,15 @@ function setupGameEvents() {
 
   document.getElementById('btn-next-incident')?.addEventListener('click', () => {
     Modals.hideAll();
-    // If we came from the learning path, return to it (so the next level unlocks)
+    // Learning-path mode: jump straight to the next level if there is one,
+    // otherwise fall back to the path (category finished).
     if (window._levelMode && window._levelMode.category) {
-      openLevelDashboard(window._levelMode.category);
+      const nextId = getNextLevelId(window._levelMode.category, window._levelMode.id);
+      if (nextId) {
+        startLevel(nextId);
+      } else {
+        openLevelDashboard(window._levelMode.category);
+      }
     } else {
       selectAndStartIncident();
     }
@@ -483,8 +514,14 @@ function endIncident(success) {
     const inc = IncidentManager.currentIncident;
     if (inc) GameState.completeLevel(inc.id, scores.total);
     Modals.showResult(true, scores);
+    // Sync to the server if signed in (showResult already ran achievement checks).
+    if (typeof Sync !== 'undefined') {
+      if (inc) Sync.pushLevel(inc.id, scores.total);
+      else Sync.push();
+    }
   } else {
     GameState.completeIncident(false, 0, 0);
+    if (typeof Sync !== 'undefined') Sync.push();
     Toast.error('Incident failed', 3000);
     setTimeout(() => goToMenu(), 2000);
   }

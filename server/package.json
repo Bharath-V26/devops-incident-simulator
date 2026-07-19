@@ -1,0 +1,30 @@
+{
+  "name": "opsbreaker-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "OpsBreaker backend API — auth, progress sync, leaderboards",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@fastify/cors": "^10.0.1",
+    "argon2": "^0.41.1",
+    "fastify": "^5.1.0",
+    "fastify-plugin": "^5.0.1",
+    "google-auth-library": "^9.15.0",
+    "ioredis": "^5.4.1",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@types/jsonwebtoken": "^9.0.7",
+    "@types/node": "^22.9.0",
+    "@types/pg": "^8.11.10",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  }
+}

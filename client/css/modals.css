@@ -193,3 +193,87 @@
   from { opacity: 0; transform: translateX(-50%) translateY(20px); }
   to   { opacity: 1; transform: translateX(-50%) translateY(0); }
 }
+
+/* ════════════════════════════════════════════════
+   AUTH MODAL + MENU ACCOUNT CHIP
+   ════════════════════════════════════════════════ */
+
+.auth-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.auth-tab {
+  flex: 1;
+  padding: 8px 0;
+  background: var(--bg-card);
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.auth-tab:hover { background: var(--bg-hover); color: var(--text-primary); }
+.auth-tab.active {
+  background: var(--green-ghost);
+  color: var(--green-bright);
+  border-color: var(--green-dim);
+}
+
+.auth-form { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.auth-field { display: flex; flex-direction: column; gap: 4px; }
+.auth-field label {
+  font-size: 0.72rem;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+.auth-field input {
+  background: var(--bg-void);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 10px 12px;
+  color: var(--text-white);
+  font-family: inherit;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.auth-field input:focus { border-color: var(--green-dim); }
+.auth-error {
+  min-height: 1.1em;
+  color: var(--red-alert);
+  font-size: 0.78rem;
+}
+#auth-submit:disabled { opacity: 0.55; cursor: wait; }
+
+.menu-account {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 0.8rem;
+}
+.account-guest, .account-name { color: var(--text-dim); }
+.account-name { color: var(--green-mid); }
+.account-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: 4px;
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.account-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.account-btn.primary {
+  background: var(--green-ghost);
+  color: var(--green-bright);
+  border-color: var(--green-dim);
+}

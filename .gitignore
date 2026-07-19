@@ -18,6 +18,7 @@ npm-debug.log*
 # Local env / secrets (for future backend)
 .env
 .env.*
+!.env.example
 
 # Claude Code local machine settings
 .claude/settings.local.json

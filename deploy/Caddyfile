@@ -1,0 +1,21 @@
+# Caddy auto-HTTPS for OpsBreaker.
+# $DOMAIN and $ACME_EMAIL come from the environment (docker-compose.prod.yml).
+# Caddy obtains + renews a Let's Encrypt cert automatically (ports 80/443 must
+# be reachable from the internet, and DNS must point at this server).
+
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# Everything (static PWA + /api) is handled by the web (nginx) container.
+	reverse_proxy web:80
+
+	header {
+		# Basic security headers; HSTS is added by Caddy over HTTPS automatically.
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}

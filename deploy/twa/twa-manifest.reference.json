@@ -1,0 +1,21 @@
+{
+  "_comment": "Reference values for `bubblewrap init`. Replace YOUR_DOMAIN. Bubblewrap generates its own twa-manifest.json interactively — use these answers.",
+  "packageId": "dev.opsbreaker.twa",
+  "host": "YOUR_DOMAIN",
+  "name": "OpsBreaker",
+  "launcherName": "OpsBreaker",
+  "display": "standalone",
+  "orientation": "default",
+  "themeColor": "#0d0f17",
+  "themeColorDark": "#0d0f17",
+  "navigationColor": "#0d0f17",
+  "backgroundColor": "#050507",
+  "startUrl": "/",
+  "webManifestUrl": "https://YOUR_DOMAIN/manifest.webmanifest",
+  "iconUrl": "https://YOUR_DOMAIN/icons/icon-512.png",
+  "maskableIconUrl": "https://YOUR_DOMAIN/icons/icon-maskable-512.png",
+  "shortcuts": [],
+  "signingKey": { "path": "./android.keystore", "alias": "android" },
+  "fallbackType": "customtabs",
+  "enableNotifications": false
+}

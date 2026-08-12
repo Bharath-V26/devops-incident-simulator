@@ -1,0 +1,64 @@
+# OpsBreaker — 1GB overrides for VM.Standard.E2.1.Micro (Always Free x86).
+#
+# The default prod stack assumes an A1 with 6-24GB. On a 1GB micro, Postgres
+# alone will claim ~200MB at defaults and the node build can OOM outright.
+# This override caps every service and shrinks Postgres/Redis to fit.
+#
+# ALWAYS use it together with the prod file, and run deploy/micro-prepare.sh
+# on the VM FIRST (it adds the swap the build needs):
+#
+#   ./deploy/micro-prepare.sh
+#   ./deploy/deploy.sh --micro
+#
+# Rough budget (~1GB total, ~950MB usable):
+#   caddy 24 · nginx 24 · api 200 · postgres 220 · redis 64  = ~530MB
+#   leaving headroom for the kernel, dockerd and page cache.
+
+services:
+  caddy:
+    mem_limit: 24m
+
+  web:
+    mem_limit: 24m
+
+  api:
+    mem_limit: 200m
+    environment:
+      # Keep V8's heap under the container cap so it GCs instead of being
+      # OOM-killed. ~75% of mem_limit is the usual rule.
+      NODE_OPTIONS: "--max-old-space-size=150"
+
+  postgres:
+    mem_limit: 220m
+    # Defaults (shared_buffers=128MB, max_connections=100) are far too fat here.
+    command:
+      - postgres
+      - -c
+      - shared_buffers=48MB
+      - -c
+      - effective_cache_size=128MB
+      - -c
+      - maintenance_work_mem=16MB
+      - -c
+      - work_mem=2MB
+      - -c
+      - max_connections=20
+      - -c
+      - max_worker_processes=2
+      - -c
+      - max_parallel_workers=1
+      - -c
+      - max_parallel_workers_per_gather=0
+
+  redis:
+    mem_limit: 64m
+    # Refresh-token allowlist + rate limits + leaderboard are all small and
+    # regenerable, so evicting under pressure is safe.
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --maxmemory
+      - 48mb
+      - --maxmemory-policy
+      - allkeys-lru

@@ -9,9 +9,52 @@ Cost: **$0** to run (Oracle Always Free + Cloudflare + free/cheap domain) · **$
 ### 1. Create the server (Oracle Cloud Always Free)
 1. Sign up at cloud.oracle.com (free; needs a card for verification, not charged).
 2. Create a **Compute instance**:
-   - Shape: **Ampere A1 (ARM)** — Always Free (e.g. 2 OCPU / 12 GB). If "out of capacity", retry or pick another Availability Domain.
+   - Shape: **Ampere A1 (ARM)** — Always Free (e.g. 2 OCPU / 12 GB).
    - Image: **Ubuntu 22.04/24.04**.
    - Download the SSH key.
+
+#### If you get "Out of capacity" (very common for A1)
+
+What does **not** help, so don't waste time on it:
+- **Another region** — Always Free resources only exist in your account's **home
+  region**, which is fixed at signup and can't be changed.
+- **Another availability domain** — Mumbai (`ap-mumbai-1`) is a single-AD region.
+
+What actually helps, all automated by `deploy/oracle-launch-retry.sh`:
+- **Fault domains** (FD-1/2/3) — the only spatial lever inside a single AD.
+- **A smaller ask** — capacity is granted per (shape, size); the script walks a
+  ladder 4 OCPU/24GB → 2/12 → 1/6.
+- **`VM.Standard.E2.1.Micro`** (x86, 1 OCPU / **1 GB**) — also Always Free and
+  almost never out of capacity. The script falls back to it after
+  `MICRO_AFTER` dry rounds (default 6). See "1GB micro" below.
+- **Upgrading to Pay As You Go** — the single biggest lever. It's a billing-mode
+  change, not a charge; Always Free resources stay free, but A1 capacity is
+  allocated to PAYG accounts far more readily than to trial ones.
+
+```bash
+# one-time: install the CLI and authenticate
+oci setup config          # then upload the generated public key in the console
+                          # (Profile ▸ User settings ▸ API keys ▸ Add API key)
+
+chmod +x deploy/oracle-launch-retry.sh
+SSH_PUB=./ssh-key-2026-07-27.key.pub ./deploy/oracle-launch-retry.sh
+```
+It retries until something launches, then prints the instance OCID and public IP.
+`MICRO_AFTER=0` disables the micro fallback (A1 or nothing);
+`MICRO_AFTER=1` grabs a micro almost immediately.
+
+#### 1GB micro
+If you land an `E2.1.Micro` instead of an A1, the default stack **will OOM** —
+Postgres alone takes ~200MB at defaults, and the Docker build needs more RAM
+than the box has. On the VM:
+```bash
+sudo ./deploy/micro-prepare.sh   # 2GB swap + swappiness tuning (once)
+./deploy/deploy.sh --micro       # applies docker-compose.micro.yml
+```
+`docker-compose.micro.yml` caps every service and shrinks Postgres
+(`shared_buffers=48MB`, `max_connections=20`) and Redis (`maxmemory=48mb`,
+`allkeys-lru`) to fit in ~530MB. It's fine for launch traffic; move to an A1
+when one frees up.
 3. **Open ports 80 & 443**:
    - Oracle console → the instance's subnet → **Security List** → add Ingress rules for TCP **80** and **443** from `0.0.0.0/0`.
    - On the VM also: `sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT && sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT && sudo netfilter-persistent save` (Ubuntu on Oracle blocks these by default).

@@ -26,6 +26,12 @@ npm-debug.log*
 # Google OAuth client secret (never commit)
 client_secret_*.json
 
+# SSH keypairs downloaded from the Oracle console (never commit)
+*.key
+*.key.pub
+*.pem
+ssh-key-*
+
 # TypeScript build output
 server/dist/
 dist/

@@ -1,21 +1,40 @@
 {
-  "_comment": "Reference values for `bubblewrap init`. Replace YOUR_DOMAIN. Bubblewrap generates its own twa-manifest.json interactively — use these answers.",
+  "_comment": "Pre-filled reference for `bubblewrap init`. ALL values are final EXCEPT the domain: replace every <YOUR_DOMAIN> (3 places: host, webManifestUrl, iconUrl/maskableIconUrl) with your live HTTPS host, e.g. opsbreaker.example.com. Bubblewrap generates its own twa-manifest.json interactively — give it these answers, or copy this to twa-manifest.json (minus _comment fields) and run `bubblewrap update`.",
+  "_replace": "Swap <YOUR_DOMAIN> everywhere below once Phase 1 hosting is live.",
+
   "packageId": "dev.opsbreaker.twa",
-  "host": "YOUR_DOMAIN",
-  "name": "OpsBreaker",
+  "host": "<YOUR_DOMAIN>",
+  "name": "OpsBreaker — DevOps Incident Simulator",
   "launcherName": "OpsBreaker",
+
   "display": "standalone",
-  "orientation": "default",
+  "orientation": "any",
+
   "themeColor": "#0d0f17",
   "themeColorDark": "#0d0f17",
   "navigationColor": "#0d0f17",
+  "navigationColorDark": "#0d0f17",
+  "navigationDividerColor": "#0d0f17",
+  "navigationDividerColorDark": "#0d0f17",
   "backgroundColor": "#050507",
+
   "startUrl": "/",
-  "webManifestUrl": "https://YOUR_DOMAIN/manifest.webmanifest",
-  "iconUrl": "https://YOUR_DOMAIN/icons/icon-512.png",
-  "maskableIconUrl": "https://YOUR_DOMAIN/icons/icon-maskable-512.png",
-  "shortcuts": [],
-  "signingKey": { "path": "./android.keystore", "alias": "android" },
+  "webManifestUrl": "https://<YOUR_DOMAIN>/manifest.webmanifest",
+  "iconUrl": "https://<YOUR_DOMAIN>/icons/icon-512.png",
+  "maskableIconUrl": "https://<YOUR_DOMAIN>/icons/icon-maskable-512.png",
+
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+
+  "splashScreenFadeOutDuration": 300,
   "fallbackType": "customtabs",
-  "enableNotifications": false
+  "enableNotifications": false,
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "shortcuts": [],
+
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "android"
+  }
 }

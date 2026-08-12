@@ -65,10 +65,12 @@ AD="${AD:-$(oci iam availability-domain list --compartment-id "$COMPARTMENT_ID" 
 echo "→ availability-domain: $AD"
 
 # Fault domains inside that AD — rotating these is the only spatial lever we have.
+# NB: the API returns "FAULT-DOMAIN-1", not "FD-1". Passing the short form gets
+# you a 400 InvalidParameter, not a capacity answer — don't "simplify" these.
 mapfile -t FAULT_DOMAINS < <(oci iam fault-domain list \
   --compartment-id "$COMPARTMENT_ID" --availability-domain "$AD" \
-  --query 'data[].name' --raw-output 2>/dev/null | tr -d '[],"' | tr ' ' '\n' | grep -E '^FD-' || true)
-[ "${#FAULT_DOMAINS[@]}" -gt 0 ] || FAULT_DOMAINS=("FD-1" "FD-2" "FD-3")
+  --query 'data[].name' --raw-output 2>/dev/null | tr -d '[],"' | tr ' ' '\n' | grep -E '^FAULT-DOMAIN-' || true)
+[ "${#FAULT_DOMAINS[@]}" -gt 0 ] || FAULT_DOMAINS=("FAULT-DOMAIN-1" "FAULT-DOMAIN-2" "FAULT-DOMAIN-3")
 echo "→ fault domains: ${FAULT_DOMAINS[*]}"
 
 SUBNET_ID="${SUBNET_ID:-$(oci network subnet list --compartment-id "$COMPARTMENT_ID" \

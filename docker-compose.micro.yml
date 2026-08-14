@@ -11,12 +11,21 @@
 #   ./deploy/deploy.sh --micro
 #
 # Rough budget (~1GB total, ~950MB usable):
-#   caddy 24 · nginx 24 · api 200 · postgres 220 · redis 64  = ~530MB
-#   leaving headroom for the kernel, dockerd and page cache.
+#   caddy 192 · nginx 24 · api 200 · postgres 220 · redis 64  = ~700MB
+#   These are ceilings, not reservations — real steady-state usage is ~70MB
+#   total — so the sum may exceed RAM without harm.
 
 services:
   caddy:
-    mem_limit: 24m
+    # DO NOT lower this to "just above what Caddy actually uses" (~8MB).
+    # Caddy is Go, and its runtime reads the cgroup cap and sets GOMEMLIMIT to
+    # ~94% of it. A 24m cap meant GOMEMLIMIT=22MB, and the GC then ran
+    # essentially nonstop trying to hold the heap under that ceiling. On this
+    # slow shared vCPU that cost 300-1700ms of CPU on EVERY request: nginx
+    # served index.html in 0.8ms while Caddy in front of it took 850ms.
+    # Raising the cap to 192m (GOMEMLIMIT=181MB) dropped it to 0.6ms.
+    # The memory is not consumed — it just gives the GC room to be lazy.
+    mem_limit: 192m
 
   web:
     mem_limit: 24m
